@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis cositas · Mi Gruñosa</title>
+<meta name="description" content="Editor privado para agregar frases, vales y cositas a Mi Gruñosa desde el iPhone.">
+<meta name="theme-color" content="#F7F6F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0C0D" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mis cositas">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23B97C90'/%3E%3Cpath d='M50 77C20 57 18 35 33 29c9-3 15 3 17 8 2-5 8-11 17-8 15 6 13 28-17 48Z' fill='%23F7F6F4'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F7F6F4;
+    --card:#FFFFFF;
+    --ink:#1B1A18;
+    --ink2:#5E5B56;
+    --ink3:#8E8A83;
+    --line:#E7E3DD;
+    --rose:#B97C90;
+    --rose-soft:#F3E7EA;
+    --rose-ink:#8E4F63;
+    --ok:#4C7A5A;
+    --bad:#A33A34;
+    --sombra:0 1px 0 rgba(0,0,0,.02), 0 14px 34px -28px rgba(0,0,0,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0C0C0D;
+      --card:#151516;
+      --ink:#F2EFEA;
+      --ink2:#B9B4AC;
+      --ink3:#8A857D;
+      --line:#262628;
+      --rose:#D9A0B3;
+      --rose-soft:#2A1E22;
+      --rose-ink:#E7B9C7;
+      --ok:#7FB38C;
+      --bad:#E08A84;
+      --sombra:0 1px 0 rgba(255,255,255,.02), 0 14px 34px -28px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font:16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;
+    padding:calc(20px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:radial-gradient(120% 55% at 50% -12%, rgba(185,124,144,.17), transparent 62%);
+  }
+  @media (prefers-color-scheme: dark){
+    body::before{background:radial-gradient(120% 55% at 50% -12%, rgba(217,160,179,.11), transparent 62%)}
+  }
+  .wrap{max-width:520px;margin:0 auto;position:relative}
+  .head{margin-bottom:20px}
+  .brand{
+    display:flex;align-items:center;gap:8px;
+    font-size:11px;font-weight:650;letter-spacing:.19em;color:var(--ink3)
+  }
+  .brand .heart{color:var(--rose);font-size:14px;line-height:1}
+  h1{
+    font:600 35px/1.04 ui-serif, Georgia, "Times New Roman", serif;
+    letter-spacing:-.025em;margin:10px 0 5px
+  }
+  .sub{margin:0;color:var(--ink2);font-size:14px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:18px;
+    margin:0 0 14px;
+    box-shadow:var(--sombra);
+  }
+  h2{font:600 20px/1.2 ui-serif, Georgia, "Times New Roman", serif;margin:0 0 5px;letter-spacing:-.01em}
+  label{
+    display:block;margin:14px 0 6px;
+    font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)
+  }
+  input,textarea{
+    width:100%;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    border-radius:14px;
+    padding:13px 14px;
+    font:16px/1.35 inherit;
+    outline:none;
+    -webkit-appearance:none;
+    appearance:none;
+    transition:border-color .16s, box-shadow .16s;
+  }
+  input::placeholder,textarea::placeholder{color:var(--ink3);opacity:.78}
+  input:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-soft)}
+  textarea{resize:vertical;min-height:98px}
+  input[type="date"]{min-height:49px}
+  .btn{
+    border:0;border-radius:14px;
+    background:var(--rose);color:#fff;
+    font:650 15px/1 inherit;
+    padding:15px 19px;min-height:49px;
+    cursor:pointer;touch-action:manipulation;
+  }
+  .btn:active{transform:scale(.992)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.peligro{color:var(--bad)}
+  .acciones{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
+  .acciones .btn{flex:0 0 auto}
+  .mini{font-size:12px;line-height:1.42;color:var(--ink3)}
+  .error{color:var(--bad);font-size:13px;line-height:1.4;margin:12px 0 0}
+  .seg{
+    display:flex;gap:4px;padding:4px;margin:0 0 14px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px
+  }
+  .seg button{
+    flex:1;border:0;border-radius:12px;background:transparent;color:var(--ink2);
+    font:650 14px/1 inherit;padding:12px 6px;cursor:pointer;touch-action:manipulation
+  }
+  .seg button.on{background:var(--rose-soft);color:var(--rose-ink)}
+  .resumen .fila{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .estado{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(76,122,90,.14);flex:none}
+  .cuenta{
+    font:600 23px/1.18 ui-serif, Georgia, "Times New Roman", serif;
+    letter-spacing:-.02em;margin:14px 0 3px
+  }
+  .syncbox{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
+  .syncbox label{margin-top:0}
+  .copyrow{display:flex;gap:8px}
+  .copyrow input{font-size:12px;padding:11px 12px;color:var(--ink2);min-width:0;text-overflow:ellipsis}
+  .mini-btn{
+    flex:none;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);
+    padding:0 15px;font:650 13px/1 inherit;cursor:pointer;touch-action:manipulation
+  }
+  .emojis{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  .emojis button{
+    width:44px;height:44px;border-radius:13px;border:1px solid var(--line);
+    background:var(--bg);font-size:20px;line-height:1;cursor:pointer
+  }
+  .emojis button.on{border-color:var(--rose);background:var(--rose-soft)}
+  .emoji-campo{width:94px;text-align:center;font-size:20px}
+  .foto-fila{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .preview{
+    position:relative;margin-top:13px;border:1px solid var(--line);
+    border-radius:16px;overflow:hidden;background:var(--bg)
+  }
+  .preview img{display:block;width:100%;max-height:290px;object-fit:cover}
+  .preview .quitar{
+    position:absolute;top:10px;right:10px;border:0;border-radius:999px;
+    background:rgba(0,0,0,.5);color:#fff;padding:9px 13px;
+    font:600 12px/1 inherit;backdrop-filter:blur(8px);cursor:pointer
+  }
+  .ultimas h2{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-size:16px;margin:0 0 4px
+  }
+  .ultimas ul{list-style:none;margin:0;padding:0}
+  .ultimas li{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line)}
+  .ultimas li:first-child{border-top:0;padding-top:6px}
+  .ultimas .txt{flex:1;min-width:0}
+  .ultimas .lin1{
+    margin:0;font-size:14px;font-weight:600;line-height:1.34;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere
+  }
+  .ultimas .lin2{
+    margin:3px 0 0;font-size:12px;color:var(--ink3);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .quitar{
+    flex:none;border:0;background:transparent;color:var(--ink3);
+    font:550 12px/1 inherit;padding:9px 3px;cursor:pointer;touch-action:manipulation
+  }
+  .quitar:hover{color:var(--bad)}
+  .vacio{color:var(--ink3);font-size:13px;padding:10px 0 2px}
+  details.card summary{
+    list-style:none;display:flex;justify-content:space-between;align-items:center;
+    cursor:pointer;font:600 15px/1.25 inherit;color:var(--ink2)
+  }
+  details.card summary::-webkit-details-marker{display:none}
+  details.card summary::after{content:"+";color:var(--ink3);font-size:18px;line-height:1}
+  details.card[open] summary::after{content:"–"}
+  details.card[open] summary{margin-bottom:2px}
+  details.como{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+  details.como summary{
+    list-style:none;cursor:pointer;font:600 12px/1.3 inherit;color:var(--ink2);
+    display:flex;justify-content:space-between;align-items:center
+  }
+  details.como summary::-webkit-details-marker{display:none}
+  details.como summary::after{content:"+";color:var(--ink3)}
+  details.como[open] summary::after{content:"–"}
+  .pasos{margin:10px 0 0;padding-left:19px;color:var(--ink2);font-size:13px;line-height:1.5}
+  .pasos li{margin:6px 0}
+  .pasos code{font-size:12px;background:var(--bg);padding:2px 5px;border-radius:6px}
+  .centro{text-align:center;padding:36px 20px}
+  .spinner{
+    width:22px;height:22px;margin:0 auto 13px;border-radius:50%;
+    border:2px solid var(--line);border-top-color:var(--rose);
+    animation:girar .85s linear infinite
+  }
+  @keyframes girar{to{transform:rotate(360deg)}}
+  .pie{text-align:center;font-size:11px;letter-spacing:.06em;color:var(--ink3);margin:10px 0 0}
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,20px);z-index:50;
+    max-width:calc(100vw - 36px);
+    background:#1B1A18;color:#fff;border-radius:14px;
+    padding:13px 17px;font-size:13px;line-height:1.4;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.55)
+  }
+  .toast.visible{opacity:1;transform:translate(-50%,0)}
+  .toast.malo{background:#8E2F2F}
+  @media (max-width:360px){
+    body{padding-left:14px;padding-right:14px}
+    h1{font-size:31px}
+    .card{padding:16px;border-radius:20px}
+    .btn{padding:14px 15px}
+    .cuenta{font-size:21px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="brand"><span class="heart">♥</span> MI GRUÑOSA</div>
+    <h1>Agregar cositas</h1>
+    <p class="sub">Desde tu iPhone, para su app.</p>
+  </header>
+  <section id="setup" class="card" hidden>
+    <h2>Conectar con la nube</h2>
+    <p class="mini">Un gist secreto de GitHub guarda el contenido. El token queda solo en este iPhone.</p>
+    <label for="inGist">Gist ID o enlace</label>
+    <input id="inGist" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://gist.github.com/tu-usuario/abc123…">
+    <label for="inToken">Token de GitHub</label>
+    <input id="inToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ghp_…">
+    <p id="setupError" class="error" hidden></p>
+    <div class="acciones">
+      <span class="mini">Permiso necesario: <b>gist</b></span>
+      <button type="button" class="btn" id="btnConectar">Conectar</button>
+    </div>
+    <details class="como">
+      <summary>Cómo consigo esos datos</summary>
+      <ol class="pasos">
+        <li>Crea un gist <b>secreto</b> con un archivo llamado <code>contenido.json</code> y pega dentro el contenido de tu app.</li>
+        <li>Entra a <code>github.com/settings/tokens</code> → <i>Generate new token (classic)</i> → marca solo <b>gist</b>.</li>
+        <li>Copia el ID del gist (está en la URL) y el token aquí.</li>
+      </ol>
+      <p class="mini">La guía paso a paso está en <code>GUIA.md</code>, junto a este archivo.</p>
+    </details>
+  </section>
+
+  <section id="cargando" class="card centro" hidden>
+    <div class="spinner"></div>
+    <p class="mini">Conectando con la nube…</p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card resumen">
+      <div class="fila">
+        <div class="estado"><span class="dot"></span><span>Conectado a la nube</span></div>
+        <span class="mini" id="actualizado"></span>
+      </div>
+      <p class="cuenta" id="cuenta">—</p>
+      <div class="syncbox">
+        <label for="syncUrl">URL para el Android</label>
+        <div class="copyrow">
+          <input id="syncUrl" readonly>
+          <button type="button" class="mini-btn" id="btnCopiar">Copiar</button>
+        </div>
+        <p class="mini">En su app: <b>Ajustes → Sincronizar</b> → pega esta dirección una sola vez.</p>
+      </div>
+    </section>
+
+    <div class="seg" role="tablist" aria-label="Tipo de cosita">
+      <button type="button" data-tab="frase" class="on" role="tab" aria-selected="true">Frase</button>
+      <button type="button" data-tab="vale" role="tab" aria-selected="false">Vale</button>
+      <button type="button" data-tab="cosita" role="tab" aria-selected="false">Cosita</button>
+    </div>
+
+    <section class="card panel" id="panel-frase">
+      <label for="fraseTexto">Nueva frase</label>
+      <textarea id="fraseTexto" maxlength="600" placeholder="Hoy te pensé más de lo normal…"></textarea>
+      <div class="acciones">
+        <span class="mini">Se suma a las que ya tiene.</span>
+        <button type="button" class="btn" id="btnFrase">Guardar frase</button>
+      </div>
+    </section>
+
+    <section class="card panel" id="panel-vale" hidden>
+      <label for="valeTitulo">Título</label>
+      <input id="valeTitulo" maxlength="80" placeholder="Cena sorpresa">
+      <label for="valeDetalle">Detalle</label>
+      <textarea id="valeDetalle" maxlength="240" placeholder="Yo cocino y lavo los platos"></textarea>
+      <label for="valeEmoji">Emoji</label>
+      <div class="emojis" id="emojis"></div>
+      <input id="valeEmoji" class="emoji-campo" maxlength="4" value="🤍" aria-label="Emoji del vale">
+      <div class="acciones">
+        <span class="mini">Ella lo puede canjear desde la app.</span>
+        <button type="button" class="btn" id="btnVale">Crear vale</button>
+      </div>
+    </section>
+
+    <section class="card panel" id="panel-cosita" hidden>
+      <label for="cositaFecha">Fecha</label>
+      <input id="cositaFecha" type="date">
+      <label for="cositaTitulo">Título</label>
+      <input id="cositaTitulo" maxlength="80" placeholder="Café de martes">
+      <label for="cositaTexto">Texto</label>
+      <textarea id="cositaTexto" maxlength="600" placeholder="Te guardé el último sorbo."></textarea>
+      <label>Foto (opcional)</label>
+      <div class="foto-fila">
+        <button type="button" class="btn ghost" id="btnFoto">Elegir foto</button>
+        <input type="file" id="fotoInput" accept="image/*" hidden>
+        <span class="mini" id="fotoInfo"></span>
+      </div>
+      <div class="preview" id="fotoPreview" hidden>
+        <img id="fotoImg" alt="Foto elegida">
+        <button type="button" class="quitar" id="btnQuitarFoto">Quitar</button>
+      </div>
+      <div class="acciones">
+        <span class="mini">Se comprime para que quepa.</span>
+        <button type="button" class="btn" id="btnCosita">Guardar cosita</button>
+      </div>
+    </section>
+
+    <section class="card ultimas">
+      <h2 id="tituloUltimas">Últimas frases</h2>
+      <ul id="listaUltimas"></ul>
+    </section>
+
+    <details class="card ajustes">
+      <summary>Ajustes de conexión</summary>
+      <label for="setGist">Gist ID o enlace</label>
+      <input id="setGist" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="setToken">Token</label>
+      <input id="setToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+      <div class="acciones">
+        <button type="button" class="btn ghost" id="btnGuardarAjustes">Guardar</button>
+        <button type="button" class="btn ghost peligro" id="btnDesconectar">Desconectar</button>
+      </div>
+      <p class="mini">El token vive solo en este iPhone. Si lo revocas en GitHub, vuelve a crear otro.</p>
+    </details>
+  </div>
+  <p class="pie" id="pie">Guardado en GitHub · solo para ella 🤍</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+
+  var API = (new URLSearchParams(location.search).get('api') || 'https://api.github.com').replace(/\/+$/, '');
+  var LS_GIST = 'mg_nube_gist';
+  var LS_TOKEN = 'mg_nube_token';
+  var EMOJIS = ['🤍', '🍝', '🎬', '🫂', '💆', '🌙', '☕', '🎁'];
+
+  var cfg = { id: '', token: '' };
+  var datos = null;
+  var syncUrl = '';
+  var tab = 'frase';
+  var foto = '';
+  var ocupado = false;
+  var temporizador = null;
+  var el = {};
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  function cacheEls() {
+    el.setup = $('#setup');
+    el.cargando = $('#cargando');
+    el.app = $('#app');
+    el.pie = $('#pie');
+    el.inGist = $('#inGist');
+    el.inToken = $('#inToken');
+    el.btnConectar = $('#btnConectar');
+    el.setupError = $('#setupError');
+    el.cuenta = $('#cuenta');
+    el.actualizado = $('#actualizado');
+    el.syncUrl = $('#syncUrl');
+    el.btnCopiar = $('#btnCopiar');
+    el.fraseTexto = $('#fraseTexto');
+    el.btnFrase = $('#btnFrase');
+    el.valeTitulo = $('#valeTitulo');
+    el.valeDetalle = $('#valeDetalle');
+    el.valeEmoji = $('#valeEmoji');
+    el.emojis = $('#emojis');
+    el.btnVale = $('#btnVale');
+    el.cositaFecha = $('#cositaFecha');
+    el.cositaTitulo = $('#cositaTitulo');
+    el.cositaTexto = $('#cositaTexto');
+    el.btnCosita = $('#btnCosita');
+    el.btnFoto = $('#btnFoto');
+    el.fotoInput = $('#fotoInput');
+    el.fotoInfo = $('#fotoInfo');
+    el.fotoPreview = $('#fotoPreview');
+    el.fotoImg = $('#fotoImg');
+    el.btnQuitarFoto = $('#btnQuitarFoto');
+    el.listaUltimas = $('#listaUltimas');
+    el.tituloUltimas = $('#tituloUltimas');
+    el.setGist = $('#setGist');
+    el.setToken = $('#setToken');
+    el.btnGuardarAjustes = $('#btnGuardarAjustes');
+    el.btnDesconectar = $('#btnDesconectar');
+    el.toast = $('#toast');
+  }
+
+  function toast(msg, malo) {
+    el.toast.textContent = msg;
+    el.toast.className = 'toast visible' + (malo ? ' malo' : '');
+    clearTimeout(temporizador);
+    temporizador = setTimeout(function () { el.toast.className = 'toast'; }, 3600);
+  }
+
+  function mostrar(v) {
+    el.setup.hidden = v !== 'setup';
+    el.cargando.hidden = v !== 'cargando';
+    el.app.hidden = v !== 'app';
+    el.pie.hidden = v === 'cargando';
+  }
+
+  function err(msg) {
+    el.setupError.textContent = msg || '';
+    el.setupError.hidden = !msg;
+  }
+
+  function extraerId(v) {
+    v = (v || '').trim();
+    if (!v) return '';
+    var m = v.match(/[0-9a-f]{32}/i);
+    if (m) return m[0];
+    m = v.match(/gists?\/([A-Za-z0-9]+)/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9]{10,}$/.test(v)) return v;
+    return '';
+  }
+
+  function siguienteId(lista, prefijo) {
+    var max = 0;
+    lista.forEach(function (it) {
+      var m = String((it && it.id) || '').match(new RegExp('^' + prefijo + '-(\\d+)$'));
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return prefijo + '-' + String(max + 1).padStart(3, '0');
+  }
+
+  function hoy() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function isoLocal() {
+    var d = new Date();
+    return hoy() + 'T' + String(d.getHours()).padStart(2, '0') + ':' +
+      String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+
+  function fechaBonita(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleDateString('es', { day: 'numeric', month: 'short' }) + ' · ' +
+        d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  function pesoKB(texto) {
+    try { return new Blob([texto]).size / 1024; } catch (e) { return texto.length / 1024; }
+  }
+
+  function cabeceras(extra) {
+    var h = {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + cfg.token,
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    return h;
+  }
+
+  function asegurarIds(d) {
+    [['frases', 'f'], ['vales', 'v'], ['momentos', 'm']].forEach(function (par) {
+      var arr = d[par[0]];
+      var usados = {};
+      arr.forEach(function (it) { if (it && it.id) usados[it.id] = true; });
+      arr.forEach(function (it, i) {
+        if (it && !it.id) {
+          var n = i + 1;
+          var id = par[1] + '-' + String(n).padStart(3, '0');
+          while (usados[id]) { n++; id = par[1] + '-' + String(n).padStart(3, '0'); }
+          it.id = id;
+          usados[id] = true;
+        }
+      });
+    });
+  }
+
+  function leerGist() {
+    var url = API + '/gists/' + encodeURIComponent(cfg.id) + '?t=' + Date.now();
+    return fetch(url, { headers: cabeceras(), cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) throw new Error('El token no sirve o no tiene permiso «gist».');
+      if (r.status === 404) throw new Error('No encuentro ese gist. Revisa el ID.');
+      if (!r.ok) throw new Error('GitHub respondió ' + r.status + '.');
+      return r.json();
+    }).then(function (g) {
+      var claves = Object.keys(g.files || {});
+      var clave = claves.filter(function (k) { return k.toLowerCase() === 'contenido.json'; })[0];
+      if (!clave) throw new Error('Al gist le falta el archivo contenido.json.');
+      var f = g.files[clave];
+      var texto = f.content || '';
+      if (f.truncated && f.raw_url) {
+        return fetch(f.raw_url + '?t=' + Date.now(), { cache: 'no-store' }).then(function (rr) {
+          if (!rr.ok) throw new Error('No pude leer el contenido completo del gist.');
+          return rr.text();
+        }).then(function (t) { return { g: g, clave: clave, texto: t }; });
+      }
+      return { g: g, clave: clave, texto: texto };
+    }).then(function (o) {
+      var d;
+      try { d = JSON.parse(o.texto); } catch (e) { throw new Error('El contenido del gist no es JSON válido.'); }
+      if (!d || !Array.isArray(d.frases) || !Array.isArray(d.vales) || !Array.isArray(d.momentos)) {
+        throw new Error('Al contenido le faltan frases, vales o cositas.');
+      }
+      asegurarIds(d);
+      return { d: d, gist: o.g, key: o.clave };
+    });
+  }
+
+  function urlSyncDe(g) {
+    var f = null;
+    Object.keys(g.files || {}).forEach(function (k) {
+      if (!f && /contenido\.json$/i.test(k)) f = g.files[k];
+    });
+    if (f && f.raw_url) {
+      var u = f.raw_url.replace(/\/raw\/[0-9a-f]{7,}\//i, '/raw/');
+      if (/\/raw\/.+\/contenido\.json$/i.test(u)) return u;
+    }
+    var usuario = (g.owner && g.owner.login) || '';
+    if (!usuario && g.html_url) {
+      var m = g.html_url.match(/gist\.github\.com\/([^\/]+)\//);
+      if (m) usuario = m[1];
+    }
+    return usuario ? ('https://gist.githubusercontent.com/' + usuario + '/' + g.id + '/raw/contenido.json') : '';
+  }
+
+  function mensajeError(e) {
+    var m = (e && e.message) || 'Algo salió mal.';
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) {
+      return 'No hay conexión. Revisa el internet del iPhone.';
+    }
+    return m;
+  }
+
+  function conectar(silencioso) {
+    var id = extraerId(el.inGist.value || cfg.id);
+    var token = (el.inToken.value || cfg.token || '').trim();
+    if (!id) { mostrar('setup'); err('Pega el ID o el enlace del gist.'); return; }
+    if (!token) { mostrar('setup'); err('Pega el token de GitHub.'); return; }
+
+    cfg = { id: id, token: token };
+    err('');
+    mostrar('cargando');
+
+    leerGist().then(function (o) {
+      datos = o.d;
+      syncUrl = urlSyncDe(o.gist);
+      localStorage.setItem(LS_GIST, id);
+      localStorage.setItem(LS_TOKEN, token);
+      el.inGist.value = id;
+      el.inToken.value = token;
+      el.setGist.value = id;
+      el.setToken.value = token;
+      el.syncUrl.value = syncUrl;
+      el.cositaFecha.value = hoy();
+      mostrar('app');
+      pintarTodo();
+      if (!silencioso) toast('Conectado 🤍');
+    }).catch(function (e) {
+      mostrar('setup');
+      err(mensajeError(e));
+    });
+  }
+
+  function publicar(mutador, boton, exito) {
+    if (ocupado) return Promise.resolve(false);
+    ocupado = true;
+    var textoBoton = boton ? boton.textContent : '';
+    if (boton) { boton.disabled = true; boton.textContent = 'Guardando…'; }
+
+    return leerGist().then(function (fresco) {
+      mutador(fresco.d);
+      fresco.d.actualizado = isoLocal();
+      var texto = JSON.stringify(fresco.d, null, 2) + '\n';
+      var kb = pesoKB(texto);
+      if (kb > 1024 && !window.confirm('El gist ya pesa ' + Math.round(kb) + ' KB. GitHub entrega hasta 1 MB por la API y con muchas fotos puede fallar. ¿Guardar igual?')) {
+        return false;
+      }
+      var cuerpo = { files: {} };
+      cuerpo.files[fresco.key] = { content: texto };
+
+      return fetch(API + '/gists/' + encodeURIComponent(cfg.id), {
+        method: 'PATCH',
+        headers: cabeceras({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(cuerpo)
+      }).then(function (r) {
+        if (!r.ok) {
+          return r.json().catch(function () { return {}; }).then(function (e) {
+            var msg = (e && e.message) || ('GitHub rechazó el cambio (' + r.status + ').');
+            if (r.status === 401) msg = 'El token no sirve. Crea otro con permiso «gist».';
+            if (r.status === 404) msg = 'No encuentro el gist. Revisa el ID.';
+            throw new Error(msg);
+          });
+        }
+        return true;
+      }).then(function (ok) {
+        if (ok === false) return false;
+        datos = fresco.d;
+        pintarTodo();
+        toast(exito || 'Guardada 🤍 Abre la app en su celular y sincroniza.');
+        return true;
+      });
+    }).catch(function (e) {
+      toast(mensajeError(e), true);
+      return false;
+    }).then(function (ok) {
+      ocupado = false;
+      if (boton) { boton.disabled = false; boton.textContent = textoBoton; }
+      return ok;
+    });
+  }
+  function pintarTodo() {
+    if (!datos) return;
+    var f = datos.frases.length;
+    var v = datos.vales.length;
+    var m = datos.momentos.length;
+    el.cuenta.textContent = f + ' frases · ' + v + ' vales · ' + m + (m === 1 ? ' cosita' : ' cositas');
+    el.actualizado.textContent = datos.actualizado ? 'Actualizado ' + fechaBonita(datos.actualizado) : '';
+    el.syncUrl.value = syncUrl;
+    pintarUltimas();
+  }
+
+  function pintarUltimas() {
+    if (!datos) return;
+    var arr = tab === 'frase' ? datos.frases : tab === 'vale' ? datos.vales : datos.momentos;
+    el.tituloUltimas.textContent = tab === 'frase' ? 'Últimas frases' : tab === 'vale' ? 'Últimos vales' : 'Últimas cositas';
+    el.listaUltimas.textContent = '';
+
+    if (!arr.length) {
+      var vacio = document.createElement('li');
+      vacio.className = 'vacio';
+      vacio.textContent = 'Todavía no hay nada aquí.';
+      el.listaUltimas.appendChild(vacio);
+      return;
+    }
+
+    arr.slice(-6).reverse().forEach(function (it) {
+      var li = document.createElement('li');
+      var caja = document.createElement('div');
+      caja.className = 'txt';
+      var l1 = document.createElement('p');
+      l1.className = 'lin1';
+      var l2 = document.createElement('p');
+      l2.className = 'lin2';
+
+      if (tab === 'frase') {
+        l1.textContent = it.texto || '(frase)';
+        l2.textContent = it.fecha || 'Frase';
+      } else if (tab === 'vale') {
+        l1.textContent = (it.emoji ? it.emoji + ' ' : '') + (it.titulo || 'Vale');
+        l2.textContent = it.detalle || 'Vale de amor';
+      } else {
+        l1.textContent = it.titulo || it.fecha || 'Cosita';
+        l2.textContent = (it.fecha ? it.fecha + ' · ' : '') + (it.texto || '');
+      }
+
+      caja.appendChild(l1);
+      caja.appendChild(l2);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'quitar';
+      b.textContent = 'Quitar';
+      b.addEventListener('click', function () { quitar(tab, it.id, l1.textContent); });
+      li.appendChild(caja);
+      li.appendChild(b);
+      el.listaUltimas.appendChild(li);
+    });
+  }
+
+  function quitar(tipo, id, etiqueta) {
+    if (ocupado) return;
+    if (!window.confirm('¿Quitar «' + String(etiqueta || '').slice(0, 70) + '»?\n\nDesaparece también en su app al sincronizar.')) return;
+    publicar(function (d) {
+      var arr = tipo === 'frase' ? d.frases : tipo === 'vale' ? d.vales : d.momentos;
+      for (var i = arr.length - 1; i >= 0; i--) {
+        if (arr[i].id === id) { arr.splice(i, 1); break; }
+      }
+    }, null, 'Quitada. Su app se actualizará al sincronizar.');
+  }
+
+  function cambiarTab(t) {
+    tab = t;
+    $$('.seg button').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === t;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('#panel-frase').hidden = t !== 'frase';
+    $('#panel-vale').hidden = t !== 'vale';
+    $('#panel-cosita').hidden = t !== 'cosita';
+    pintarUltimas();
+  }
+
+  function agregarFrase() {
+    var texto = el.fraseTexto.value.trim();
+    if (!texto) { toast('Escribe la frase primero.', true); return; }
+    if (texto.length > 600) { toast('La frase es muy larga (máximo 600).', true); return; }
+    publicar(function (d) {
+      d.frases.push({ id: siguienteId(d.frases, 'f'), texto: texto, fecha: hoy() });
+    }, el.btnFrase, 'Frase guardada 🤍').then(function (ok) {
+      if (ok) el.fraseTexto.value = '';
+    });
+  }
+
+  function agregarVale() {
+    var titulo = el.valeTitulo.value.trim();
+    var detalle = el.valeDetalle.value.trim();
+    var emoji = el.valeEmoji.value.trim() || '🤍';
+    if (!titulo) { toast('Ponle un título al vale.', true); return; }
+    publicar(function (d) {
+      d.vales.push({ id: siguienteId(d.vales, 'v'), titulo: titulo, detalle: detalle, emoji: emoji });
+    }, el.btnVale, 'Vale creado 🤍').then(function (ok) {
+      if (ok) { el.valeTitulo.value = ''; el.valeDetalle.value = ''; }
+    });
+  }
+
+  function agregarCosita() {
+    var texto = el.cositaTexto.value.trim();
+    if (!texto) { toast('Escribe la cosita primero.', true); return; }
+    var titulo = el.cositaTitulo.value.trim();
+    var fecha = el.cositaFecha.value || hoy();
+    var fotoActual = foto;
+    publicar(function (d) {
+      d.momentos.push({
+        id: siguienteId(d.momentos, 'm'),
+        fecha: fecha,
+        titulo: titulo,
+        texto: texto,
+        foto: fotoActual
+      });
+    }, el.btnCosita, 'Cosita guardada 🤍').then(function (ok) {
+      if (ok) {
+        el.cositaTitulo.value = '';
+        el.cositaTexto.value = '';
+        el.cositaFecha.value = hoy();
+        quitarFoto();
+      }
+    });
+  }
+
+  function leerArchivo(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result)); };
+      fr.onerror = function () { rej(new Error('No pude leer la foto.')); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function cargarImagen(src) {
+    return new Promise(function (res, rej) {
+      var img = new Image();
+      img.onload = function () { res(img); };
+      img.onerror = function () { rej(new Error('Formato de foto no compatible.')); };
+      img.src = src;
+    });
+  }
+
+  function prepararFoto(file) {
+    return leerArchivo(file).then(function (original) {
+      return cargarImagen(original).then(function (img) {
+        var max = 900;
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+        if (!w || !h) throw new Error('No pude leer esa foto.');
+        if (Math.max(w, h) > max) {
+          var k = max / Math.max(w, h);
+          w = Math.round(w * k);
+          h = Math.round(h * k);
+        }
+        var c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var salida = c.toDataURL('image/jpeg', 0.72);
+        var q = 0.72;
+        while (salida.length > 320000 && q > 0.42) {
+          q -= 0.08;
+          salida = c.toDataURL('image/jpeg', q);
+        }
+        return salida;
+      });
+    }).catch(function () {
+      if (file.size <= 1500000) return leerArchivo(file);
+      throw new Error('Esa foto es muy pesada. Prueba con otra.');
+    });
+  }
+
+  function quitarFoto() {
+    foto = '';
+    el.fotoInput.value = '';
+    el.fotoPreview.hidden = true;
+    el.fotoImg.removeAttribute('src');
+    el.fotoInfo.textContent = '';
+  }
+
+  function alElegirFoto() {
+    var file = el.fotoInput.files && el.fotoInput.files[0];
+    if (!file) return;
+    el.fotoInfo.textContent = 'Preparando foto…';
+    prepararFoto(file).then(function (dataUri) {
+      foto = dataUri;
+      el.fotoImg.src = dataUri;
+      el.fotoPreview.hidden = false;
+      el.fotoInfo.textContent = Math.round(pesoKB(dataUri)) + ' KB · comprimida';
+    }).catch(function (e) {
+      foto = '';
+      el.fotoInfo.textContent = '';
+      toast(e.message, true);
+    }).then(function () {
+      el.fotoInput.value = '';
+    });
+  }
+
+  function pintarEmojis() {
+    el.emojis.textContent = '';
+    EMOJIS.forEach(function (e) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = e;
+      if (e === el.valeEmoji.value) b.classList.add('on');
+      b.addEventListener('click', function () {
+        el.valeEmoji.value = e;
+        $$('.emojis button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      });
+      el.emojis.appendChild(b);
+    });
+  }
+
+  function seleccionarCopiar() {
+    try {
+      el.syncUrl.removeAttribute('readonly');
+      el.syncUrl.select();
+      el.syncUrl.setSelectionRange(0, 999);
+      document.execCommand('copy');
+      el.syncUrl.setAttribute('readonly', 'readonly');
+      toast('URL copiada.');
+    } catch (e) {
+      toast('Mantén pulsada la URL para copiarla.', true);
+    }
+  }
+
+  function copiar() {
+    if (!syncUrl) { toast('Primero conecta el gist.', true); return; }
+    var listo = function () { toast('URL copiada. Pégala en Ajustes del Android.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(syncUrl).then(listo).catch(seleccionarCopiar);
+    } else {
+      seleccionarCopiar();
+    }
+  }
+
+  function init() {
+    cacheEls();
+    pintarEmojis();
+    el.cositaFecha.value = hoy();
+
+    el.btnConectar.addEventListener('click', function () { conectar(false); });
+    el.btnFrase.addEventListener('click', agregarFrase);
+    el.btnVale.addEventListener('click', agregarVale);
+    el.btnCosita.addEventListener('click', agregarCosita);
+    el.btnFoto.addEventListener('click', function () { el.fotoInput.click(); });
+    el.fotoInput.addEventListener('change', alElegirFoto);
+    el.btnQuitarFoto.addEventListener('click', quitarFoto);
+    el.btnCopiar.addEventListener('click', copiar);
+
+    el.btnGuardarAjustes.addEventListener('click', function () {
+      el.inGist.value = el.setGist.value;
+      el.inToken.value = el.setToken.value;
+      conectar(false);
+    });
+
+    el.btnDesconectar.addEventListener('click', function () {
+      if (!window.confirm('¿Desconectar este iPhone? Tendrás que pegar el token otra vez.')) return;
+      localStorage.removeItem(LS_GIST);
+      localStorage.removeItem(LS_TOKEN);
+      cfg = { id: '', token: '' };
+      datos = null;
+      syncUrl = '';
+      foto = '';
+      el.inGist.value = '';
+      el.inToken.value = '';
+      el.setGist.value = '';
+      el.setToken.value = '';
+      el.syncUrl.value = '';
+      err('');
+      mostrar('setup');
+    });
+
+    $$('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () { cambiarTab(b.getAttribute('data-tab')); });
+    });
+
+    var g = localStorage.getItem(LS_GIST);
+    var t = localStorage.getItem(LS_TOKEN);
+    if (g && t) {
+      cfg = { id: g, token: t };
+      el.inGist.value = g;
+      el.inToken.value = t;
+      el.setGist.value = g;
+      el.setToken.value = t;
+      mostrar('cargando');
+      conectar(true);
+    } else {
+      mostrar('setup');
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
