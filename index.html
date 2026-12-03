@@ -128,7 +128,7 @@
   }
   .seg button{
     flex:1;border:0;border-radius:12px;background:transparent;color:var(--ink2);
-    font:650 14px/1 inherit;padding:12px 6px;cursor:pointer;touch-action:manipulation
+    font:650 12px/1 inherit;padding:12px 3px;cursor:pointer;touch-action:manipulation;white-space:nowrap
   }
   .seg button.on{background:var(--rose-soft);color:var(--rose-ink)}
   .resumen .fila{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -292,6 +292,9 @@
       <button type="button" data-tab="frase" class="on" role="tab" aria-selected="true">Frase</button>
       <button type="button" data-tab="vale" role="tab" aria-selected="false">Vale</button>
       <button type="button" data-tab="cosita" role="tab" aria-selected="false">Cosita</button>
+      <button type="button" data-tab="enlace" role="tab" aria-selected="false">Enlace</button>
+      <button type="button" data-tab="cancion" role="tab" aria-selected="false">Canción</button>
+      <button type="button" data-tab="poema" role="tab" aria-selected="false">Poema</button>
     </div>
 
     <section class="card panel" id="panel-frase">
@@ -337,6 +340,41 @@
       <div class="acciones">
         <span class="mini">Se comprime para que quepa.</span>
         <button type="button" class="btn" id="btnCosita">Guardar cosita</button>
+      </div>
+    </section>
+
+    <section class="card panel" id="panel-enlace" hidden>
+      <label for="enlaceTitulo">Título</label>
+      <input id="enlaceTitulo" maxlength="80" placeholder="Nuestra página">
+      <label for="enlaceUrl">Dirección</label>
+      <input id="enlaceUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…">
+      <label for="enlaceDesc">Descripción (opcional)</label>
+      <textarea id="enlaceDesc" maxlength="240" placeholder="Lo que quiero que sientas cuando la abras…"></textarea>
+      <div class="acciones">
+        <span class="mini">Aparece en la sección Enlaces de su app.</span>
+        <button type="button" class="btn" id="btnEnlace">Guardar enlace</button>
+      </div>
+    </section>
+
+    <section class="card panel" id="panel-cancion" hidden>
+      <label for="cancionTitulo">Nombre de la canción</label>
+      <input id="cancionTitulo" maxlength="100" placeholder="Nuestra canción">
+      <label for="cancionArtista">Artista</label>
+      <input id="cancionArtista" maxlength="80" placeholder="Quién la canta">
+      <div class="acciones">
+        <span class="mini">Ella podrá dejar su opinión con foto o video.</span>
+        <button type="button" class="btn" id="btnCancion">Guardar canción</button>
+      </div>
+    </section>
+
+    <section class="card panel" id="panel-poema" hidden>
+      <label for="poemaTitulo">Título del poema</label>
+      <input id="poemaTitulo" maxlength="100" placeholder="Cómo se llama">
+      <label for="poemaTexto">Poema</label>
+      <textarea id="poemaTexto" maxlength="8000" rows="8" placeholder="Escribe aquí, con calma…"></textarea>
+      <div class="acciones">
+        <span class="mini">Se suma a los 23 poemas que ya tiene la app.</span>
+        <button type="button" class="btn" id="btnPoema">Guardar poema</button>
       </div>
     </section>
 
@@ -406,6 +444,16 @@
     el.cositaTitulo = $('#cositaTitulo');
     el.cositaTexto = $('#cositaTexto');
     el.btnCosita = $('#btnCosita');
+    el.enlaceTitulo = $('#enlaceTitulo');
+    el.enlaceUrl = $('#enlaceUrl');
+    el.enlaceDesc = $('#enlaceDesc');
+    el.btnEnlace = $('#btnEnlace');
+    el.cancionTitulo = $('#cancionTitulo');
+    el.cancionArtista = $('#cancionArtista');
+    el.btnCancion = $('#btnCancion');
+    el.poemaTitulo = $('#poemaTitulo');
+    el.poemaTexto = $('#poemaTexto');
+    el.btnPoema = $('#btnPoema');
     el.btnFoto = $('#btnFoto');
     el.fotoInput = $('#fotoInput');
     el.fotoInfo = $('#fotoInfo');
@@ -496,8 +544,9 @@
   }
 
   function asegurarIds(d) {
-    [['frases', 'f'], ['vales', 'v'], ['momentos', 'm']].forEach(function (par) {
+    [['frases', 'f'], ['vales', 'v'], ['momentos', 'm'], ['enlaces', 'e'], ['canciones', 'c'], ['poemas', 'p']].forEach(function (par) {
       var arr = d[par[0]];
+      if (!Array.isArray(arr)) { d[par[0]] = []; return; }
       var usados = {};
       arr.forEach(function (it) { if (it && it.id) usados[it.id] = true; });
       arr.forEach(function (it, i) {
@@ -509,6 +558,9 @@
           usados[id] = true;
         }
       });
+    });
+    ['poemas', 'libros'].forEach(function (k) {
+      if (!Array.isArray(d[k])) d[k] = [];
     });
   }
 
@@ -538,6 +590,10 @@
       if (!d || !Array.isArray(d.frases) || !Array.isArray(d.vales) || !Array.isArray(d.momentos)) {
         throw new Error('Al contenido le faltan frases, vales o cositas.');
       }
+      if (!Array.isArray(d.enlaces)) d.enlaces = [];
+      if (!Array.isArray(d.canciones)) d.canciones = [];
+      if (!Array.isArray(d.poemas)) d.poemas = [];
+      if (!Array.isArray(d.libros)) d.libros = [];
       asegurarIds(d);
       return { d: d, gist: o.g, key: o.clave };
     });
@@ -650,7 +706,10 @@
     var f = datos.frases.length;
     var v = datos.vales.length;
     var m = datos.momentos.length;
-    el.cuenta.textContent = f + ' frases · ' + v + ' vales · ' + m + (m === 1 ? ' cosita' : ' cositas');
+    var e = (datos.enlaces || []).length;
+    var c = (datos.canciones || []).length;
+    var p = (datos.poemas || []).length;
+    el.cuenta.textContent = f + ' frases · ' + v + ' vales · ' + m + (m === 1 ? ' cosita' : ' cositas') + ' · ' + e + (e === 1 ? ' enlace' : ' enlaces') + ' · ' + c + (c === 1 ? ' canción' : ' canciones') + ' · ' + p + (p === 1 ? ' poema' : ' poemas');
     el.actualizado.textContent = datos.actualizado ? 'Actualizado ' + fechaBonita(datos.actualizado) : '';
     el.syncUrl.value = syncUrl;
     pintarUltimas();
@@ -658,8 +717,18 @@
 
   function pintarUltimas() {
     if (!datos) return;
-    var arr = tab === 'frase' ? datos.frases : tab === 'vale' ? datos.vales : datos.momentos;
-    el.tituloUltimas.textContent = tab === 'frase' ? 'Últimas frases' : tab === 'vale' ? 'Últimos vales' : 'Últimas cositas';
+    var arr = tab === 'frase' ? datos.frases
+      : tab === 'vale' ? datos.vales
+      : tab === 'enlace' ? (datos.enlaces || [])
+      : tab === 'cancion' ? (datos.canciones || [])
+      : tab === 'poema' ? (datos.poemas || [])
+      : datos.momentos;
+    el.tituloUltimas.textContent = tab === 'frase' ? 'Últimas frases'
+      : tab === 'vale' ? 'Últimos vales'
+      : tab === 'enlace' ? 'Últimos enlaces'
+      : tab === 'cancion' ? 'Últimas canciones'
+      : tab === 'poema' ? 'Últimos poemas'
+      : 'Últimas cositas';
     el.listaUltimas.textContent = '';
 
     if (!arr.length) {
@@ -685,6 +754,15 @@
       } else if (tab === 'vale') {
         l1.textContent = (it.emoji ? it.emoji + ' ' : '') + (it.titulo || 'Vale');
         l2.textContent = it.detalle || 'Vale de amor';
+      } else if (tab === 'enlace') {
+        l1.textContent = (it.emoji ? it.emoji + ' ' : '') + (it.titulo || 'Enlace');
+        l2.textContent = it.url || '';
+      } else if (tab === 'cancion') {
+        l1.textContent = '🎵 ' + (it.titulo || 'Canción');
+        l2.textContent = it.artista || '';
+      } else if (tab === 'poema') {
+        l1.textContent = '✒️ ' + (it.titulo || 'Poema');
+        l2.textContent = String(it.texto || '').slice(0, 90);
       } else {
         l1.textContent = it.titulo || it.fecha || 'Cosita';
         l2.textContent = (it.fecha ? it.fecha + ' · ' : '') + (it.texto || '');
@@ -707,11 +785,16 @@
     if (ocupado) return;
     if (!window.confirm('¿Quitar «' + String(etiqueta || '').slice(0, 70) + '»?\n\nDesaparece también en su app al sincronizar.')) return;
     publicar(function (d) {
-      var arr = tipo === 'frase' ? d.frases : tipo === 'vale' ? d.vales : d.momentos;
+      var arr = tipo === 'frase' ? d.frases
+        : tipo === 'vale' ? d.vales
+        : tipo === 'enlace' ? (d.enlaces || [])
+        : tipo === 'cancion' ? (d.canciones || [])
+        : tipo === 'poema' ? (d.poemas || [])
+        : d.momentos;
       for (var i = arr.length - 1; i >= 0; i--) {
         if (arr[i].id === id) { arr.splice(i, 1); break; }
       }
-    }, null, 'Quitada. Su app se actualizará al sincronizar.');
+    }, null, 'Listo. Su app se actualizará al sincronizar.');
   }
 
   function cambiarTab(t) {
@@ -724,6 +807,9 @@
     $('#panel-frase').hidden = t !== 'frase';
     $('#panel-vale').hidden = t !== 'vale';
     $('#panel-cosita').hidden = t !== 'cosita';
+    $('#panel-enlace').hidden = t !== 'enlace';
+    $('#panel-cancion').hidden = t !== 'cancion';
+    $('#panel-poema').hidden = t !== 'poema';
     pintarUltimas();
   }
 
@@ -771,6 +857,54 @@
         el.cositaFecha.value = hoy();
         quitarFoto();
       }
+    });
+  }
+
+  function agregarEnlace() {
+    var titulo = el.enlaceTitulo.value.trim();
+    var url = el.enlaceUrl.value.trim();
+    var descripcion = el.enlaceDesc.value.trim();
+    if (!titulo) { toast('Ponle un título al enlace.', true); return; }
+    if (!url) { toast('Falta la dirección de la página.', true); return; }
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    if (!/^https?:\/\/[^\s.]+\.[^\s]+/i.test(url)) { toast('Esa dirección no parece válida.', true); return; }
+    publicar(function (d) {
+      if (!Array.isArray(d.enlaces)) d.enlaces = [];
+      d.enlaces.push({
+        id: siguienteId(d.enlaces, 'e'),
+        titulo: titulo,
+        url: url,
+        descripcion: descripcion,
+        emoji: '🌐',
+        fecha: hoy()
+      });
+    }, el.btnEnlace, 'Enlace guardado 🤍').then(function (ok) {
+      if (ok) { el.enlaceTitulo.value = ''; el.enlaceUrl.value = ''; el.enlaceDesc.value = ''; }
+    });
+  }
+
+  function agregarCancion() {
+    var titulo = el.cancionTitulo.value.trim();
+    var artista = el.cancionArtista.value.trim();
+    if (!titulo) { toast('Escribe el nombre de la canción.', true); return; }
+    publicar(function (d) {
+      if (!Array.isArray(d.canciones)) d.canciones = [];
+      d.canciones.push({ id: siguienteId(d.canciones, 'c'), titulo: titulo, artista: artista });
+    }, el.btnCancion, 'Canción guardada 🤍').then(function (ok) {
+      if (ok) { el.cancionTitulo.value = ''; el.cancionArtista.value = ''; }
+    });
+  }
+
+  function agregarPoema() {
+    var titulo = el.poemaTitulo.value.trim();
+    var texto = el.poemaTexto.value.trim();
+    if (!titulo) { toast('Ponle un título al poema.', true); return; }
+    if (!texto) { toast('Escribe el poema primero.', true); return; }
+    publicar(function (d) {
+      if (!Array.isArray(d.poemas)) d.poemas = [];
+      d.poemas.push({ id: siguienteId(d.poemas, 'p'), titulo: titulo, texto: texto });
+    }, el.btnPoema, 'Poema guardado 🤍').then(function (ok) {
+      if (ok) { el.poemaTitulo.value = ''; el.poemaTexto.value = ''; }
     });
   }
 
@@ -898,6 +1032,9 @@
     el.btnFrase.addEventListener('click', agregarFrase);
     el.btnVale.addEventListener('click', agregarVale);
     el.btnCosita.addEventListener('click', agregarCosita);
+    el.btnEnlace.addEventListener('click', agregarEnlace);
+    el.btnCancion.addEventListener('click', agregarCancion);
+    el.btnPoema.addEventListener('click', agregarPoema);
     el.btnFoto.addEventListener('click', function () { el.fotoInput.click(); });
     el.fotoInput.addEventListener('change', alElegirFoto);
     el.btnQuitarFoto.addEventListener('click', quitarFoto);
