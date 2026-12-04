@@ -124,11 +124,13 @@
   .error{color:var(--bad);font-size:13px;line-height:1.4;margin:12px 0 0}
   .seg{
     display:flex;gap:4px;padding:4px;margin:0 0 14px;
-    background:var(--card);border:1px solid var(--line);border-radius:16px
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none
   }
+  .seg::-webkit-scrollbar{display:none}
   .seg button{
-    flex:1;border:0;border-radius:12px;background:transparent;color:var(--ink2);
-    font:650 12px/1 inherit;padding:12px 3px;cursor:pointer;touch-action:manipulation;white-space:nowrap
+    flex:1 0 auto;min-width:48px;border:0;border-radius:12px;background:transparent;color:var(--ink2);
+    font:650 12px/1 inherit;padding:12px 5px;cursor:pointer;touch-action:manipulation;white-space:nowrap
   }
   .seg button.on{background:var(--rose-soft);color:var(--rose-ink)}
   .resumen .fila{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -295,6 +297,7 @@
       <button type="button" data-tab="enlace" role="tab" aria-selected="false">Enlace</button>
       <button type="button" data-tab="cancion" role="tab" aria-selected="false">Canción</button>
       <button type="button" data-tab="poema" role="tab" aria-selected="false">Poema</button>
+      <button type="button" data-tab="libro" role="tab" aria-selected="false">Libro</button>
     </div>
 
     <section class="card panel" id="panel-frase">
@@ -378,6 +381,40 @@
       </div>
     </section>
 
+    <section class="card panel" id="panel-libro" hidden>
+      <label for="libroTitulo">Título del libro</label>
+      <input id="libroTitulo" maxlength="100" placeholder="Cómo se llama">
+      <label for="libroSubtitulo">Subtítulo (opcional)</label>
+      <input id="libroSubtitulo" maxlength="100" placeholder="Una frase corta">
+      <label for="libroDesc">Descripción (opcional)</label>
+      <textarea id="libroDesc" maxlength="300" placeholder="Lo que quiero que sientas al leerlo…"></textarea>
+      <label>Portada (opcional)</label>
+      <div class="foto-fila">
+        <button type="button" class="btn ghost" id="btnLibroPortada">Elegir portada</button>
+        <input type="file" id="libroPortadaInput" accept="image/*" hidden>
+        <span class="mini" id="libroPortadaInfo"></span>
+      </div>
+      <div class="preview" id="libroPortadaPreview" hidden>
+        <img id="libroPortadaImg" alt="Portada elegida">
+        <button type="button" class="quitar" id="btnQuitarLibroPortada">Quitar</button>
+      </div>
+      <label for="libroPdf">PDF del libro</label>
+      <div class="foto-fila">
+        <button type="button" class="btn ghost" id="btnLibroPdf">Elegir PDF</button>
+        <input type="file" id="libroPdfInput" accept="application/pdf,.pdf" hidden>
+        <span class="mini" id="libroPdfInfo"></span>
+      </div>
+      <label for="libroEnlace">O pega un enlace al PDF</label>
+      <input id="libroEnlace" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…">
+      <label for="libroToken">Token para subir PDFs (opcional)</label>
+      <input id="libroToken" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ghp_… o github_pat_…">
+      <p class="mini" style="margin-top:6px">Solo hace falta si subes el PDF a GitHub. Debe tener permiso <b>Contents: Read and write</b> en el repositorio <b>mi-grunosa</b>. <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">Crear token</a>. Se guarda solo en este iPhone.</p>
+      <div class="acciones">
+        <span class="mini">Las páginas se preparan solas en 1–2 minutos.</span>
+        <button type="button" class="btn" id="btnLibro">Guardar libro</button>
+      </div>
+    </section>
+
     <section class="card ultimas">
       <h2 id="tituloUltimas">Últimas frases</h2>
       <ul id="listaUltimas"></ul>
@@ -404,8 +441,11 @@
   'use strict';
 
   var API = (new URLSearchParams(location.search).get('api') || 'https://api.github.com').replace(/\/+$/, '');
+  var PAGES_BASE = 'https://keinerlastra23-crypto.github.io/mi-grunosa/';
+  var REPO = 'keinerlastra23-crypto/mi-grunosa';
   var LS_GIST = 'mg_nube_gist';
   var LS_TOKEN = 'mg_nube_token';
+  var LS_LIBRO_TOKEN = 'mg_nube_libro_token';
   var EMOJIS = ['🤍', '🍝', '🎬', '🫂', '💆', '🌙', '☕', '🎁'];
 
   var cfg = { id: '', token: '' };
@@ -413,6 +453,7 @@
   var syncUrl = '';
   var tab = 'frase';
   var foto = '';
+  var libroPortada = '';
   var ocupado = false;
   var temporizador = null;
   var el = {};
@@ -454,6 +495,21 @@
     el.poemaTitulo = $('#poemaTitulo');
     el.poemaTexto = $('#poemaTexto');
     el.btnPoema = $('#btnPoema');
+    el.libroTitulo = $('#libroTitulo');
+    el.libroSubtitulo = $('#libroSubtitulo');
+    el.libroDesc = $('#libroDesc');
+    el.btnLibroPortada = $('#btnLibroPortada');
+    el.libroPortadaInput = $('#libroPortadaInput');
+    el.libroPortadaInfo = $('#libroPortadaInfo');
+    el.libroPortadaPreview = $('#libroPortadaPreview');
+    el.libroPortadaImg = $('#libroPortadaImg');
+    el.btnQuitarLibroPortada = $('#btnQuitarLibroPortada');
+    el.btnLibroPdf = $('#btnLibroPdf');
+    el.libroPdfInput = $('#libroPdfInput');
+    el.libroPdfInfo = $('#libroPdfInfo');
+    el.libroEnlace = $('#libroEnlace');
+    el.libroToken = $('#libroToken');
+    el.btnLibro = $('#btnLibro');
     el.btnFoto = $('#btnFoto');
     el.fotoInput = $('#fotoInput');
     el.fotoInfo = $('#fotoInfo');
@@ -544,7 +600,7 @@
   }
 
   function asegurarIds(d) {
-    [['frases', 'f'], ['vales', 'v'], ['momentos', 'm'], ['enlaces', 'e'], ['canciones', 'c'], ['poemas', 'p']].forEach(function (par) {
+    [['frases', 'f'], ['vales', 'v'], ['momentos', 'm'], ['enlaces', 'e'], ['canciones', 'c'], ['poemas', 'p'], ['libros', 'l']].forEach(function (par) {
       var arr = d[par[0]];
       if (!Array.isArray(arr)) { d[par[0]] = []; return; }
       var usados = {};
@@ -709,7 +765,8 @@
     var e = (datos.enlaces || []).length;
     var c = (datos.canciones || []).length;
     var p = (datos.poemas || []).length;
-    el.cuenta.textContent = f + ' frases · ' + v + ' vales · ' + m + (m === 1 ? ' cosita' : ' cositas') + ' · ' + e + (e === 1 ? ' enlace' : ' enlaces') + ' · ' + c + (c === 1 ? ' canción' : ' canciones') + ' · ' + p + (p === 1 ? ' poema' : ' poemas');
+    var b = (datos.libros || []).length;
+    el.cuenta.textContent = f + ' frases · ' + v + ' vales · ' + m + (m === 1 ? ' cosita' : ' cositas') + ' · ' + e + (e === 1 ? ' enlace' : ' enlaces') + ' · ' + c + (c === 1 ? ' canción' : ' canciones') + ' · ' + p + (p === 1 ? ' poema' : ' poemas') + ' · ' + b + (b === 1 ? ' libro' : ' libros');
     el.actualizado.textContent = datos.actualizado ? 'Actualizado ' + fechaBonita(datos.actualizado) : '';
     el.syncUrl.value = syncUrl;
     pintarUltimas();
@@ -722,12 +779,14 @@
       : tab === 'enlace' ? (datos.enlaces || [])
       : tab === 'cancion' ? (datos.canciones || [])
       : tab === 'poema' ? (datos.poemas || [])
+      : tab === 'libro' ? (datos.libros || [])
       : datos.momentos;
     el.tituloUltimas.textContent = tab === 'frase' ? 'Últimas frases'
       : tab === 'vale' ? 'Últimos vales'
       : tab === 'enlace' ? 'Últimos enlaces'
       : tab === 'cancion' ? 'Últimas canciones'
       : tab === 'poema' ? 'Últimos poemas'
+      : tab === 'libro' ? 'Últimos libros'
       : 'Últimas cositas';
     el.listaUltimas.textContent = '';
 
@@ -763,6 +822,9 @@
       } else if (tab === 'poema') {
         l1.textContent = '✒️ ' + (it.titulo || 'Poema');
         l2.textContent = String(it.texto || '').slice(0, 90);
+      } else if (tab === 'libro') {
+        l1.textContent = '📖 ' + (it.titulo || 'Libro');
+        l2.textContent = it.subtitulo || (it.base ? 'PDF · páginas en preparación' : (it.pdf ? 'PDF' : 'Libro'));
       } else {
         l1.textContent = it.titulo || it.fecha || 'Cosita';
         l2.textContent = (it.fecha ? it.fecha + ' · ' : '') + (it.texto || '');
@@ -790,6 +852,7 @@
         : tipo === 'enlace' ? (d.enlaces || [])
         : tipo === 'cancion' ? (d.canciones || [])
         : tipo === 'poema' ? (d.poemas || [])
+        : tipo === 'libro' ? (d.libros || [])
         : d.momentos;
       for (var i = arr.length - 1; i >= 0; i--) {
         if (arr[i].id === id) { arr.splice(i, 1); break; }
@@ -810,6 +873,7 @@
     $('#panel-enlace').hidden = t !== 'enlace';
     $('#panel-cancion').hidden = t !== 'cancion';
     $('#panel-poema').hidden = t !== 'poema';
+    $('#panel-libro').hidden = t !== 'libro';
     pintarUltimas();
   }
 
@@ -905,6 +969,121 @@
       d.poemas.push({ id: siguienteId(d.poemas, 'p'), titulo: titulo, texto: texto });
     }, el.btnPoema, 'Poema guardado 🤍').then(function (ok) {
       if (ok) { el.poemaTitulo.value = ''; el.poemaTexto.value = ''; }
+    });
+  }
+
+  function slugLibro(titulo) {
+    return String(titulo || 'libro').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 44) || 'libro';
+  }
+
+  function fechaSlug() {
+    return new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  }
+
+  function leerBase64(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var s = String(fr.result || '');
+        res(s.slice(s.indexOf(',') + 1));
+      };
+      fr.onerror = function () { rej(new Error('No pude leer el PDF.')); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function subirPdfLibro(file, titulo) {
+    var token = (el.libroToken.value || '').trim() || cfg.token;
+    if (!token) return Promise.reject(new Error('Pega el token para subir el PDF a GitHub.'));
+    el.libroPdfInfo.textContent = 'Preparando PDF…';
+    return leerBase64(file).then(function (b64) {
+      el.libroPdfInfo.textContent = 'Subiendo PDF… (' + (Math.round(file.size / 104857.6) / 10) + ' MB)';
+      var slug = slugLibro(titulo) + '-' + fechaSlug();
+      var ruta = 'libros-pdf/' + slug + '.pdf';
+      return fetch(API + '/repos/' + REPO + '/contents/' + ruta, {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: 'Libro: ' + titulo, content: b64 })
+      }).then(function (r) {
+        if (r.status === 401) throw new Error('Ese token no sirve para subir archivos.');
+        if (r.status === 403) throw new Error('Al token le falta permiso «Contents: Read and write» en el repositorio mi-grunosa.');
+        if (r.status === 404) throw new Error('No encuentro el repositorio mi-grunosa con ese token.');
+        if (!r.ok) throw new Error('GitHub no pudo subir el PDF (' + r.status + ').');
+        el.libroPdfInfo.textContent = 'PDF subido. Las páginas se preparan en 1–2 minutos.';
+        return {
+          pdf: PAGES_BASE + ruta,
+          base: PAGES_BASE + 'libros/' + slug + '/'
+        };
+      });
+    });
+  }
+
+  function limpiarLibro() {
+    el.libroTitulo.value = '';
+    el.libroSubtitulo.value = '';
+    el.libroDesc.value = '';
+    el.libroPdfInput.value = '';
+    el.libroEnlace.value = '';
+    el.libroPdfInfo.textContent = '';
+    libroPortada = '';
+    el.libroPortadaInput.value = '';
+    el.libroPortadaInfo.textContent = '';
+    el.libroPortadaPreview.hidden = true;
+    el.libroPortadaImg.removeAttribute('src');
+    el.btnLibro.disabled = false;
+    el.btnLibro.textContent = 'Guardar libro';
+  }
+
+  function agregarLibro() {
+    var titulo = el.libroTitulo.value.trim();
+    if (!titulo) { toast('Ponle un título al libro.', true); return; }
+    var archivo = el.libroPdfInput.files && el.libroPdfInput.files[0];
+    var enlace = el.libroEnlace.value.trim();
+    if (archivo && archivo.size > 40 * 1024 * 1024) {
+      toast('Ese PDF es muy pesado (máximo 40 MB).', true);
+      return;
+    }
+    if (!archivo && !enlace) {
+      toast('Elige un PDF o pega su enlace.', true);
+      return;
+    }
+
+    el.btnLibro.disabled = true;
+    el.btnLibro.textContent = archivo ? 'Subiendo PDF…' : 'Guardando…';
+
+    var trabajo = archivo
+      ? subirPdfLibro(archivo, titulo)
+      : Promise.resolve({ pdf: enlace, base: '' });
+
+    trabajo.then(function (subido) {
+      el.btnLibro.textContent = 'Guardar libro';
+      el.btnLibro.disabled = false;
+      return publicar(function (d) {
+        if (!Array.isArray(d.libros)) d.libros = [];
+        d.libros.push({
+          id: siguienteId(d.libros, 'l'),
+          titulo: titulo,
+          subtitulo: el.libroSubtitulo.value.trim(),
+          descripcion: el.libroDesc.value.trim(),
+          portada: libroPortada,
+          pdf: subido.pdf,
+          base: subido.base,
+          tipo: 'pdf'
+        });
+      }, el.btnLibro, archivo ? 'Libro guardado. Preparando páginas…' : 'Libro guardado 🤍');
+    }).then(function (ok) {
+      if (ok) limpiarLibro();
+    }).catch(function (e) {
+      el.btnLibro.disabled = false;
+      el.btnLibro.textContent = 'Guardar libro';
+      toast(e.message || 'No pude guardar el libro', true);
     });
   }
 
@@ -1035,10 +1214,49 @@
     el.btnEnlace.addEventListener('click', agregarEnlace);
     el.btnCancion.addEventListener('click', agregarCancion);
     el.btnPoema.addEventListener('click', agregarPoema);
+    el.btnLibro.addEventListener('click', agregarLibro);
     el.btnFoto.addEventListener('click', function () { el.fotoInput.click(); });
     el.fotoInput.addEventListener('change', alElegirFoto);
     el.btnQuitarFoto.addEventListener('click', quitarFoto);
     el.btnCopiar.addEventListener('click', copiar);
+
+    el.libroToken.value = localStorage.getItem(LS_LIBRO_TOKEN) || '';
+    el.libroToken.addEventListener('change', function () {
+      var v = el.libroToken.value.trim();
+      if (v) localStorage.setItem(LS_LIBRO_TOKEN, v);
+      else localStorage.removeItem(LS_LIBRO_TOKEN);
+    });
+
+    el.btnLibroPortada.addEventListener('click', function () { el.libroPortadaInput.click(); });
+    el.libroPortadaInput.addEventListener('change', function () {
+      var file = el.libroPortadaInput.files && el.libroPortadaInput.files[0];
+      if (!file) return;
+      el.libroPortadaInfo.textContent = 'Preparando portada…';
+      prepararFoto(file).then(function (dataUri) {
+        libroPortada = dataUri;
+        el.libroPortadaImg.src = dataUri;
+        el.libroPortadaPreview.hidden = false;
+        el.libroPortadaInfo.textContent = Math.round(pesoKB(dataUri)) + ' KB · comprimida';
+      }).catch(function (e) {
+        libroPortada = '';
+        el.libroPortadaInfo.textContent = '';
+        toast(e.message, true);
+      }).then(function () { el.libroPortadaInput.value = ''; });
+    });
+    el.btnQuitarLibroPortada.addEventListener('click', function () {
+      libroPortada = '';
+      el.libroPortadaInput.value = '';
+      el.libroPortadaPreview.hidden = true;
+      el.libroPortadaImg.removeAttribute('src');
+      el.libroPortadaInfo.textContent = '';
+    });
+    el.btnLibroPdf.addEventListener('click', function () { el.libroPdfInput.click(); });
+    el.libroPdfInput.addEventListener('change', function () {
+      var file = el.libroPdfInput.files && el.libroPdfInput.files[0];
+      el.libroPdfInfo.textContent = file
+        ? file.name + ' · ' + (Math.round(file.size / 104857.6) / 10) + ' MB'
+        : '';
+    });
 
     el.btnGuardarAjustes.addEventListener('click', function () {
       el.inGist.value = el.setGist.value;
