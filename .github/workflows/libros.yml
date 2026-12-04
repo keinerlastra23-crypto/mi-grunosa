@@ -1,0 +1,84 @@
+name: Preparar libros
+
+on:
+  push:
+    paths:
+      - 'libros-pdf/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: libros-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar poppler
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Convertir PDFs en páginas
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          BASE_URL="https://keinerlastra23-crypto.github.io/mi-grunosa"
+          hubo_cambios=0
+
+          for pdf in libros-pdf/*.pdf; do
+            nombre="$(basename "$pdf" .pdf)"
+            destino="libros/$nombre"
+
+            if [ -f "$destino/paginas.json" ]; then
+              echo "Ya está preparado: $nombre"
+              continue
+            fi
+
+            echo "Preparando $nombre…"
+            rm -rf "$destino"
+            mkdir -p "$destino"
+
+            pdftoppm -jpeg -r 96 -jpegopt quality=68 "$pdf" "$destino/pagina"
+
+            # pdftoppm numera pagina-01.jpg, pagina-02.jpg… (o pagina-1.jpg
+            # según la versión). Normalizamos a dos dígitos.
+            for f in "$destino"/pagina-*.jpg; do
+              n="$(basename "$f" .jpg | sed 's/^pagina-0*//')"
+              printf -v nn '%02d' "$n"
+              if [ "$f" != "$destino/pagina-$nn.jpg" ]; then
+                mv "$f" "$destino/pagina-$nn.jpg"
+              fi
+            done
+
+            cp "$destino/pagina-01.jpg" "$destino/portada.jpg"
+
+            python3 .github/scripts/paginas.py "$destino" "$BASE_URL"
+
+            hubo_cambios=1
+          done
+
+          if [ "$hubo_cambios" -eq 0 ]; then
+            echo "No hay libros nuevos que preparar."
+          fi
+
+      - name: Guardar los cambios
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nada que guardar."
+            exit 0
+          fi
+          git config user.name "Mi Gruñosa"
+          git config user.email "actions@users.noreply.github.com"
+          git add libros
+          git commit -m "Preparar páginas de los libros nuevos"
+          git push
